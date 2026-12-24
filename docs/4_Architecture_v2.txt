@@ -1,0 +1,117 @@
+Repository: portability-lockin-scanner - Version 2 - 2026-12-24
+
+ARCHITECTURE
+
+This document designs the internal structure of portability_lockin_scanner.
+
+TERMS USED IN THIS DOCUMENT
+
+• A crate is Rust's word for a package of code.
+
+• A module is a named part of a crate, and here each module hides one changeable decision behind a small interface.
+
+• A trait is a Rust promise that a piece of code offers a stated set of functions.
+
+• A feature flag is a switch chosen when the program is built that includes or leaves out an optional part.
+
+• A Software Development Kit (SDK) is the code library a vendor supplies for using its services.
+
+CRATE LAYOUT
+
+The repository holds one crate named portability_lockin_scanner, which builds one library and one command-line program.
+
+• src/lib.rs is the library root.
+
+• src/main.rs only reads the arguments, calls command_line_run, and exits with the code it returns.
+
+• rules holds the starter rule table as JSON data, read at run time.
+
+• schemas holds the JSON schemas for the rule table, the report, and the error response.
+
+• conformance holds the example projects and their expected reports.
+
+• libraries/python holds the thin Python wrapper and its tests.
+
+• docs holds the seven DSPARCD documents.
+
+MODULE LIST
+
+• command_line hides how arguments become settings and results become exit codes.
+
+• error_model hides the error kinds and their exit codes.
+
+• location hides how local, gs://, s3://, and abfss:// addresses are parsed.
+
+• storage_adapter holds the trait for listing, reading, and writing files, and the local implementation.
+
+• platform_google_cloud, platform_amazon_web_services, and platform_microsoft_azure each implement that trait behind a feature flag.
+
+• rule_table hides the rule format and its checks.
+
+• project hides file ordering and the choice of reader.
+
+• strict_json hides the JSON reading that refuses repeated keys and deep nesting.
+
+• text_unit holds the one shape that every reader produces.
+
+• structured_query_reader, pipeline_reader, python_reader, and notebook_reader each hide one input format and all produce the same text_unit shape.
+
+• matching hides how each pattern kind is compared and how the target platform is applied.
+
+• report hides the report fields, grouping, and verdict.
+
+• report_writer hides the text and JSON output forms.
+
+HOW THE PARTS CONNECT
+
+The command_line module asks rule_table to load the rules, then asks project to list the files.
+
+Each file goes to one reader, the reader's units go to matching, and the findings go to report and then to report_writer.
+
+Readers know nothing about rules, and matching knows nothing about file formats or platforms' services.
+
+TECHNOLOGY CHOICES
+
+• Rust, because it is the decided core language of the family and builds a single program with no runtime to install.
+
+• No regular expressions in rules, so that matching time grows in a predictable way and a rule stays readable to a novice.
+
+• Hand-written lexical scanners for SQL and Python rather than full parsers, because pattern matching must survive dialects and unfinished code that a full parser would reject.
+
+• The saphyr-parser library for YAML, read as a stream of events with positions, so that aliases are never expanded.
+
+DEPLOYMENT AND PLATFORMS
+
+The default build contains no vendor SDK and runs on a laptop, a build server, or any of the three clouds as an ordinary program.
+
+The continuous integration systems GitHub Actions, Google Cloud Build, AWS CodeBuild, and Azure Pipelines can all run it and use its exit code.
+
+• Object storage: a local folder, Google Cloud Storage, Amazon Simple Storage Service (S3), and Azure Blob Storage through the three adapters.
+
+Adding a platform changes only its adapter and never the core.
+
+The tool stores no secrets, and the adapters use each platform's standard sign-in settings.
+
+The tool needs no database and runs no web service.
+
+SECURITY
+
+• Every input is treated as untrusted data.
+
+• Size, depth, and file count limits guard against files built to exhaust memory or time.
+
+• Symbolic links are not followed, so a scan cannot leave the project folder.
+
+• Matched text in the report is cut to 120 characters and control characters are removed, so that a file cannot disturb the terminal.
+
+A matched string might itself contain a password, so reports should be handled with the same care as the source code.
+
+ARCHITECTURE REFLECTION
+
+A full SQL parser was rejected because each vendor extends the language, and the constructs that matter most are exactly the ones a general parser may not accept.
+
+The cost is that pattern matching can miss a construct written in an unusual way.
+
+ARCHITECTURE CHANGE LOG
+
+• Version 2, 2026-12-24: the YAML library chosen, and the modules strict_json and text_unit recorded.

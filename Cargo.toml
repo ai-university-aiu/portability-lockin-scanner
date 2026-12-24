@@ -1,0 +1,34 @@
+[package]
+name = "portability_lockin_scanner"
+version = "0.1.0"
+edition = "2024"
+description = "Lists vendor-only constructs in machine learning training SQL, pipeline files, notebooks, and Python code."
+license = "Apache-2.0"
+repository = "https://github.com/ai-university-aiu/portability-lockin-scanner"
+
+[lib]
+name = "portability_lockin_scanner"
+path = "src/lib.rs"
+
+[[bin]]
+name = "portability_lockin_scanner"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+futures = { version = "0.3.34", default-features = false, features = ["std"], optional = true }
+object_store = { version = "0.13", default-features = false, optional = true }
+saphyr-parser = "0.4.1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["rt"], optional = true }
+
+[dev-dependencies]
+jsonschema = { version = "0.67.0", default-features = false }
+proptest = "1.12.0"
+
+[features]
+cloud_storage = ["dep:object_store", "dep:tokio", "dep:futures"]
+google_cloud = ["cloud_storage", "object_store/gcp"]
+amazon_web_services = ["cloud_storage", "object_store/aws"]
+microsoft_azure = ["cloud_storage", "object_store/azure"]

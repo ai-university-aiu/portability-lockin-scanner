@@ -1,0 +1,1 @@
+{"arguments": ["scan", "--path", "neutral_project", "--rules", "rules.json", "--output_format", "json"], "exit_code": 0}

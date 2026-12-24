@@ -1,0 +1,229 @@
+Repository: portability-lockin-scanner - Version 2 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of portability_lockin_scanner, and every requirement in it traces to a principle in the Definition document.
+
+Each requirement has a whole-word label, a priority on the MoSCoW scale (Must have, Should have, Could have, Won't have this time), and a check by which it is judged.
+
+TERMS USED IN THIS DOCUMENT
+
+• A schema is a machine-checkable description of what a JSON document must contain.
+
+• An adapter is a thin piece of code that translates between the tool's own interface and one platform's services.
+
+• A lexical scan reads text piece by piece and can tell code, strings, and comments apart.
+
+• A key path is the chain of names that leads to one value inside a structured file.
+
+• An import is a line of code that brings in a library.
+
+• A notebook magic is a special line, starting with a percent sign, that changes how a cell is run.
+
+SCOPE OF VERSION 0.1.0
+
+Version 0.1.0 contains every Must have requirement and every Should have requirement marked as included.
+
+THE COMMAND LINE CONTRACT
+
+• portability_lockin_scanner scan --path project_folder --rules rules.json
+
+• portability_lockin_scanner scan --path project_folder --rules rules.json --target_platform microsoft_azure
+
+• portability_lockin_scanner report --path project_folder --rules rules.json --report_file lockin.json
+
+• portability_lockin_scanner validate --rules rules.json
+
+The command scan prints the findings, the command report writes them to a JSON file, and the command validate checks a rule table.
+
+The commands scan and report accept the options --target_platform, --include_comments, --output_format (text or json), and --log_level (error, warning, information, or debug).
+
+The option --target_platform takes google_cloud, amazon_web_services, microsoft_azure, or open_source, and the short word azure is accepted as another spelling of microsoft_azure.
+
+Every location argument accepts a local path or an address starting gs://, s3://, or abfss://.
+
+EXIT CODES
+
+An exit code is the number a program hands back when it ends.
+
+• 0 means success: no blocker was found, or for validate the rule table is valid.
+
+• 1 means a finding: at least one blocker was found.
+
+• 2 means a configuration or schema error, such as a bad option or an invalid rule table.
+
+• 3 means unreadable input, such as a missing folder or a file that cannot be read or parsed.
+
+• 4 means an internal error.
+
+When several apply, the order of precedence is 4, then 2, then 3, then 1, then 0.
+
+Warnings and notes are printed and never change the exit code.
+
+THE RULE TABLE
+
+The rule table is a JSON document with schema_version, rule_table_version, rule_table_date, and a list named rules.
+
+Each rule holds these fields.
+
+• rule_identifier: a unique whole-word name.
+
+• platform: google_cloud, amazon_web_services, or microsoft_azure, naming the vendor that owns the construct.
+
+• pattern_kind: sql_token_sequence, sql_function_name, yaml_key_path, string_prefix, string_contains, python_import, python_call_name, or notebook_magic.
+
+• pattern: a list of words or segments to match, written without regular expressions.
+
+• severity: blocker, warning, or note.
+
+• exit_cost_note: one plain sentence on what leaving this construct requires.
+
+• also_supported_on: an optional list of other platforms on which the construct works unchanged.
+
+• evidence_address and checked_on: the page that supports the rule and the date it was read.
+
+A pattern item of the kind sql_token_sequence may be a phrase of several words separated by spaces, such as "create model".
+
+The words inside one phrase must sit side by side, other words may sit between items, and the optional words "or replace" and "if not exists" are ignored.
+
+A string_prefix pattern matches at the start of a string or at the start of a word inside it, where words are divided by spaces, quote marks, equals signs, commas, and opening brackets, so that an address inside a command line is found.
+
+A rule with no evidence_address is reported as unverified.
+
+THE REPORT
+
+The report is a JSON document with these fields.
+
+• schema_version, tool_version, rule_table_version, rule_table_date, root_location, and target_platform.
+
+• files_scanned and unreadable_files, where each unreadable file carries a reason.
+
+• findings, each with rule_identifier, platform, severity, file, cell (the notebook cell number counted from one over all cells, or null), line, column, matched_text, exit_cost_note, verified, and works_on_target.
+
+• platform_groups, giving the count of blockers, warnings, and notes for each vendor platform.
+
+• verdict, which is pass or fail.
+
+• limitation_statement, which says that only the constructs listed in the rule table were looked for.
+
+The report carries no clock time, so that the same input gives the same bytes.
+
+The field root_location holds only the last segment of the scanned location, because a full address would differ between platforms and break byte equality.
+
+The field files_scanned is a count.
+
+An error is written as error_response with error_code, message, and details.
+
+MEANING OF THE TARGET PLATFORM
+
+Without a target platform, every hit counts, and the report groups hits by the vendor that owns each construct.
+
+With a target platform, a hit owned by that platform, or listing it in also_supported_on, is shown as works_on_target and does not count toward the verdict.
+
+Every other hit is an exit cost for that move.
+
+The target open_source means the user's own machines, so every vendor construct counts unless also_supported_on names it.
+
+FUNCTIONAL REQUIREMENTS
+
+• requirement_load_rules, Must have: load and check the rule table, and print its version and date in every output.
+
+◦ Check: a rule table with a missing field, an unknown pattern kind, or a repeated identifier ends with exit code 2.
+
+• requirement_scan_sql, Must have: scan files ending .sql by splitting them into statements and matching keyword sequences within one statement, ignoring letter case.
+
+◦ Check: a BigQuery ML model creation statement spread over several lines is reported at the line of its first matched word.
+
+• requirement_scan_pipeline_yaml, Must have: scan files ending .yaml or .yml by key path and by string value.
+
+◦ Check: a storage address and a vendor container image inside a pipeline file are both reported with correct lines.
+
+• requirement_scan_notebooks, Must have: scan files ending .ipynb, reading code cells only, never outputs, and reading a SQL magic cell as SQL.
+
+◦ Check: a hit names the cell number and the line inside the cell.
+
+• requirement_scan_python, Must have: scan files ending .py for imports and calls of machine learning pipeline libraries named in the rules, and for string values.
+
+◦ Check: an import written inside a comment is not reported by default.
+
+• requirement_skip_comments, Must have: skip comments in SQL, YAML, and Python unless --include_comments is given.
+
+◦ Check: the same planted comment is reported only with the option.
+
+• requirement_target_platform, Must have: apply the meaning of the target platform given above.
+
+◦ Check: a Google construct is not counted when the target is google_cloud and is counted when the target is microsoft_azure.
+
+• requirement_report_file, Must have: write the report as JSON that passes its published schema.
+
+• requirement_validate_command, Must have: check a rule table and list every error found in it.
+
+• requirement_name_unreadable, Must have: name every unreadable, oversized, or unparseable file and finish the rest of the scan.
+
+• requirement_starter_rules, Must have: ship a starter rule table covering all three vendors, with evidence for each rule it marks verified.
+
+• requirement_cloud_adapters, Should have, included: read project folders from, and write reports to, gs://, s3://, and abfss:// addresses, each through an adapter chosen at build time.
+
+• requirement_python_library, Should have, included: a thin Python wrapper over the command-line program, holding no decision logic.
+
+• requirement_other_libraries, Could have, not included: wrappers for Java, JavaScript or TypeScript, Go, and C# on the .NET platform.
+
+• requirement_sarif_output, Could have, not included: output in the Static Analysis Results Interchange Format (SARIF).
+
+• requirement_code_conversion, Won't have this time: converting or repairing code.
+
+NON-FUNCTIONAL REQUIREMENTS
+
+• requirement_determinism, Must have: files are visited in sorted order and findings are sorted by file, line, column, and rule_identifier.
+
+• requirement_safety_limits, Must have: a file over 5,242,880 bytes, a structure nested deeper than 64 levels, a folder deeper than 32 levels, or more than 100,000 files is refused and named.
+
+• requirement_no_execution, Must have: no scanned content is ever executed, and YAML aliases are not expanded without limit.
+
+• requirement_no_links, Must have: symbolic links, which are files that point at other files, are not followed, and a link to a folder or to a project input file is named as unreadable.
+
+• requirement_safe_report_file, Must have: the report file may not be the rule table or end like a project input file, so that a report cannot destroy an input.
+
+• requirement_duplicate_keys, Must have: a repeated key in a JSON or YAML document is refused.
+
+• requirement_notebook_shell_lines, Must have: shell lines, other magics, and cell magics that are not Python or SQL are read word by word, so that storage addresses in them are not missed.
+
+• requirement_offline, Must have: a local scan makes no network connection.
+
+• requirement_licence, Must have: the code is licensed under Apache-2.0 and shares no library with any other tool of the family.
+
+• requirement_speed, Should have, included: a project of one thousand files of ten thousand bytes each is scanned in under five seconds on an ordinary laptop, and this figure is a target that has not been measured.
+
+ASSUMPTIONS AND DEPENDENCIES
+
+• Project files are text in the Unicode Transformation Format 8-bit (UTF-8) encoding.
+
+• The rule table depends on vendor documentation, which changes without notice.
+
+SUCCESS METRICS
+
+• Every planted construct in the example project is found, checked by the conformance suite, which is a fixed set of inputs and expected outputs.
+
+• The neutral example project has zero blockers.
+
+• Report files are byte-identical on each platform that has been tested.
+
+DECISIONS TAKEN AT THE BUILD
+
+The question question_admission is closed, because the Owner admitted the tool on 2026-12-24.
+
+For the other three questions the default written in this document was taken: the thin tool was built, plain cloud service library imports stay out of the starter rule table, and no option to fail on warnings exists.
+
+OPEN QUESTIONS
+
+• question_build_or_contribute: build this thin tool or offer rules to an existing project; owner the Owner; needed by 2027-01-15.
+
+• question_python_overlap: whether plain cloud service library imports, already covered by other free tools, stay out of the starter rule table, as this document assumes; owner the Owner; needed by 2027-01-15.
+
+• question_warning_gate: whether an option to fail on warnings is wanted, since version 0.1.0 fails only on blockers; owner the Owner; needed by 2027-01-15.
+
+SPECIFICATION CHANGE LOG
+
+• Version 1, 2026-12-24: the first version.
+
+• Version 2, 2026-12-24: phrases in SQL patterns and word-start matching for string prefixes, because version 1 would have reported an ordinary table with a column named model as a blocker and would have missed an address inside a command line; the cell and works_on_target fields; root_location as the last segment only; the refusal to overwrite inputs; and the reading of notebook shell lines.

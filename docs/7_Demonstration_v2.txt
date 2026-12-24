@@ -1,0 +1,67 @@
+Repository: portability-lockin-scanner - Version 2 - 2026-12-24
+
+DEMONSTRATION
+
+This document shows the tool on the shipped example projects.
+
+The commands below are run from the folder conformance/inputs after cargo build --release, and their exact outputs are kept as conformance cases in conformance/cases.
+
+THE EXAMPLE PROJECT
+
+• train.sql, a BigQuery ML model creation statement with a TRANSFORM clause.
+
+• pipeline.yaml, a pipeline file with an address starting gs:// and a Vertex AI container image.
+
+• explore.ipynb, a notebook with one BigQuery magic cell.
+
+SHOW THE SURPRISE
+
+The command is: portability_lockin_scanner scan --path example_project --rules rules.json
+
+It lists six findings under google_cloud, two blockers and four warnings, and exits with 1.
+
+• The model creation statement and the BigQuery ML function are the blockers.
+
+• The TRANSFORM clause is a warning about restricted model export.
+
+• The storage address, the container image, and the notebook magic are warnings.
+
+SHOW THE MOVE
+
+The command is: portability_lockin_scanner scan --path example_project --rules rules.json --target_platform microsoft_azure
+
+Every Google construct is an exit cost for that move, and the exit code is 1.
+
+With the target google_cloud every finding is shown as works_on_target and the exit code is 0.
+
+SHOW ALL THREE VENDORS
+
+The command is: portability_lockin_scanner scan --path move_project --rules rules.json
+
+It lists Amazon, Google, and Microsoft constructs, each group with its counts.
+
+SHOW THE CLEAN PROJECT
+
+The command on neutral_project exits with 0 and prints the limitation statement.
+
+SHOW THE REPORT AND THE RULES
+
+• portability_lockin_scanner report --path example_project --rules rules.json --report_file /tmp/lockin.json
+
+• portability_lockin_scanner validate --rules rules.json
+
+A report written twice from the same input is byte for byte the same.
+
+SHOW AN HONEST REFUSAL
+
+The command on broken_project names a broken notebook, a SQL file with an unclosed string, and a YAML file with a repeated key, still scans the remaining file, and exits with 3.
+
+WHAT THE DEMONSTRATION PROVES AND DOES NOT PROVE
+
+It shows that the listed constructs in these examples are found and explained.
+
+It does not show that every vendor-only construct in a real project is found.
+
+DEMONSTRATION CHANGE LOG
+
+• Version 2, 2026-12-24: the planned commands replaced by commands that were run.

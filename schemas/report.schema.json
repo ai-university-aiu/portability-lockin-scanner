@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool_version",
+    "rule_table_version",
+    "rule_table_date",
+    "root_location",
+    "target_platform",
+    "files_scanned",
+    "unreadable_files",
+    "findings",
+    "platform_groups",
+    "verdict",
+    "limitation_statement"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "rule_table_version": {
+      "type": "string"
+    },
+    "rule_table_date": {
+      "type": "string"
+    },
+    "root_location": {
+      "type": "string"
+    },
+    "target_platform": {
+      "enum": [
+        "amazon_web_services",
+        "google_cloud",
+        "microsoft_azure",
+        "open_source",
+        null
+      ]
+    },
+    "files_scanned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unreadable_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "reason"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_identifier",
+          "platform",
+          "severity",
+          "file",
+          "cell",
+          "line",
+          "column",
+          "matched_text",
+          "exit_cost_note",
+          "verified",
+          "works_on_target"
+        ],
+        "properties": {
+          "rule_identifier": {
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "amazon_web_services",
+              "google_cloud",
+              "microsoft_azure"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "blocker",
+              "warning",
+              "note"
+            ]
+          },
+          "file": {
+            "type": "string"
+          },
+          "cell": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "matched_text": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "exit_cost_note": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "works_on_target": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "platform_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "platform",
+          "blockers",
+          "warnings",
+          "notes"
+        ],
+        "properties": {
+          "platform": {
+            "enum": [
+              "amazon_web_services",
+              "google_cloud",
+              "microsoft_azure"
+            ]
+          },
+          "blockers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "limitation_statement": {
+      "type": "string"
+    }
+  }
+}

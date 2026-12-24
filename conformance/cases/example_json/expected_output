@@ -1,0 +1,100 @@
+{
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "rule_table_version": "starter_1",
+  "rule_table_date": "2026-12-24",
+  "root_location": "example_project",
+  "target_platform": null,
+  "files_scanned": 3,
+  "unreadable_files": [],
+  "findings": [
+    {
+      "rule_identifier": "bigquery_notebook_cell_magic",
+      "platform": "google_cloud",
+      "severity": "warning",
+      "file": "explore.ipynb",
+      "cell": 2,
+      "line": 1,
+      "column": 1,
+      "matched_text": "%%bigquery",
+      "exit_cost_note": "The cell must run its query through another database client.",
+      "verified": true,
+      "works_on_target": false
+    },
+    {
+      "rule_identifier": "vertex_prebuilt_container_image",
+      "platform": "google_cloud",
+      "severity": "warning",
+      "file": "pipeline.yaml",
+      "cell": null,
+      "line": 5,
+      "column": 12,
+      "matched_text": "us-docker.pkg.dev/vertex-ai/training/sklearn-cpu.1-0:latest",
+      "exit_cost_note": "The step needs another container image on the target platform.",
+      "verified": true,
+      "works_on_target": false
+    },
+    {
+      "rule_identifier": "google_cloud_storage_address",
+      "platform": "google_cloud",
+      "severity": "warning",
+      "file": "pipeline.yaml",
+      "cell": null,
+      "line": 7,
+      "column": 9,
+      "matched_text": "gs://example-bucket/customers.csv",
+      "exit_cost_note": "Data must be copied and every address changed.",
+      "verified": true,
+      "works_on_target": false
+    },
+    {
+      "rule_identifier": "bigquery_machine_learning_create_model",
+      "platform": "google_cloud",
+      "severity": "blocker",
+      "file": "train.sql",
+      "cell": null,
+      "line": 2,
+      "column": 1,
+      "matched_text": "create model options",
+      "exit_cost_note": "Training inside BigQuery must be rebuilt on the target platform.",
+      "verified": true,
+      "works_on_target": false
+    },
+    {
+      "rule_identifier": "bigquery_machine_learning_transform_clause",
+      "platform": "google_cloud",
+      "severity": "warning",
+      "file": "train.sql",
+      "cell": null,
+      "line": 2,
+      "column": 1,
+      "matched_text": "create model transform (",
+      "exit_cost_note": "A model with a TRANSFORM clause can be exported only with restrictions: listed input types and functions only, no export if the training data had ARRAY, TIMESTAMP or GEOGRAPHY features, and data preparation written outside the clause is not in the model.",
+      "verified": true,
+      "works_on_target": false
+    },
+    {
+      "rule_identifier": "bigquery_machine_learning_function",
+      "platform": "google_cloud",
+      "severity": "blocker",
+      "file": "train.sql",
+      "cell": null,
+      "line": 4,
+      "column": 3,
+      "matched_text": "ML.STANDARD_SCALER",
+      "exit_cost_note": "BigQuery ML functions must be rewritten with the tools of the target platform.",
+      "verified": true,
+      "works_on_target": false
+    }
+  ],
+  "platform_groups": [
+    {
+      "platform": "google_cloud",
+      "blockers": 2,
+      "warnings": 4,
+      "notes": 0
+    }
+  ],
+  "verdict": "fail",
+  "limitation_statement": "Only the constructs listed in the rule table were looked for; a clean result does not prove that the project is portable."
+}

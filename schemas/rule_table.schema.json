@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "rule_table_version",
+    "rule_table_date",
+    "rules"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "rule_table_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_table_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_identifier",
+          "platform",
+          "pattern_kind",
+          "pattern",
+          "severity",
+          "exit_cost_note"
+        ],
+        "properties": {
+          "rule_identifier": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+          },
+          "platform": {
+            "enum": [
+              "amazon_web_services",
+              "google_cloud",
+              "microsoft_azure",
+              "azure"
+            ]
+          },
+          "pattern_kind": {
+            "enum": [
+              "sql_token_sequence",
+              "sql_function_name",
+              "yaml_key_path",
+              "string_prefix",
+              "string_contains",
+              "python_import",
+              "python_call_name",
+              "notebook_magic"
+            ]
+          },
+          "pattern": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "severity": {
+            "enum": [
+              "blocker",
+              "warning",
+              "note"
+            ]
+          },
+          "exit_cost_note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "also_supported_on": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "amazon_web_services",
+                "google_cloud",
+                "microsoft_azure",
+                "azure",
+                "open_source"
+              ]
+            }
+          },
+          "evidence_address": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "checked_on": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        },
+        "dependentRequired": {
+          "evidence_address": [
+            "checked_on"
+          ]
+        }
+      }
+    }
+  }
+}

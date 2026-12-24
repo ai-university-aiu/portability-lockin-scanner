@@ -1,0 +1,1 @@
+{"error_code":"configuration_error","message":"the rule table is not acceptable JSON","details":["the key \"schema_version\" is repeated at line 1 column 46"]}

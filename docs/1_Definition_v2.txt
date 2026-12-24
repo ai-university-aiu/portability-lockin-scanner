@@ -1,0 +1,213 @@
+Repository: portability-lockin-scanner - Version 2 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of portability-lockin-scanner, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+A phase is one stage of that method, and each phase produces one written document.
+
+THE ESSENCE IN ONE SENTENCE
+
+portability_lockin_scanner reads machine learning training queries, pipeline specification files, notebooks, and Python code, and lists every construct in them that only one cloud vendor understands, before the team tries to move and finds out the hard way.
+
+Vendor lock-in means a choice that makes it costly to move to another cloud or platform.
+
+A machine learning (ML) pipeline specification is a file that lists the steps of a training or prediction job and how they connect.
+
+A notebook is a document that mixes code, text, and results in small blocks called cells.
+
+Structured Query Language (SQL) is the usual language for asking a database questions.
+
+YAML Ain't Markup Language (YAML) is a plain-text format for structured settings, and JavaScript Object Notation (JSON) is another one.
+
+WHAT IT IS
+
+• A small, deterministic command-line program and library, written in the Rust programming language, where deterministic means that the same input always gives the same output.
+
+• A pattern matcher that applies a versioned rule table, where a rule table is an editable data file listing the vendor-only constructs to look for.
+
+• A reporter that prints each hit with its file, line, vendor platform, severity, and a plain note on what it would cost to leave.
+
+• An automatic gate that fails a build when a blocker is found, where a blocker is a construct that cannot run on another platform without being rewritten.
+
+WHAT IT IS NOT
+
+• It does not convert, repair, or rewrite any code.
+
+• It does not deploy, run, or connect to anything it scans.
+
+• It does not judge whether lock-in is acceptable, because that is a business decision for people.
+
+• It does not estimate money, time, or effort in numbers.
+
+• It is not a general cloud infrastructure scanner, because free tools already scan infrastructure files and cloud service libraries.
+
+• It is not a machine learning model, and it uses no statistics and no hidden weights.
+
+• It is not tied to any cloud, and it requires no vendor account.
+
+GUIDING PRINCIPLES
+
+• principle_same_input_same_answer - the same files and the same rule table give byte-for-byte the same report on every platform.
+
+• principle_never_skip_silently - every file that cannot be read or understood is named in the report.
+
+• principle_explain_every_verdict - every hit names the rule that made it and the reason it matters.
+
+• principle_claim_only_what_is_listed - the report states that it finds only the constructs listed in the rule table, so a clean result never claims that code is fully portable.
+
+• principle_rules_are_data - adding or correcting a vendor construct needs a change to the rule table and no change to the program.
+
+• principle_every_platform_equal - open source software on the user's own machines, Google Cloud Platform (GCP), Amazon Web Services (AWS), and Microsoft Azure receive equal treatment, and none is required.
+
+• principle_stand_alone - the tool shares no code and no file format with any other tool of the family.
+
+WHO IT IS FOR AND THE PROBLEM IT SOLVES
+
+The audience is machine learning engineers who write training queries and pipelines, platform architects and platform engineers who choose where those run, and procurement leads who weigh a vendor contract.
+
+A convenient feature can create lock-in without any warning.
+
+For example, a training query can use BigQuery ML, which is Google's way of training a model inside its database using SQL, and a pipeline file can point at Google storage addresses and at a vendor's prebuilt container image.
+
+A container image is a packaged program with everything it needs to run.
+
+The author is never warned, and the lock-in appears only when a move is attempted.
+
+SUCCESS MEASURES
+
+• success_measure_planted_constructs_found - on the shipped example project, every planted vendor-only construct is reported with the correct file, line, and platform.
+
+• success_measure_neutral_project_clean - a shipped example project that uses only neutral constructs produces no blocker.
+
+• success_measure_identical_everywhere - the same example inputs produce byte-identical report files on open source software, Google Cloud Platform, Amazon Web Services, and Microsoft Azure.
+
+BOLD DEFINING DECISIONS
+
+• Decision: match a visible rule table rather than understand the meaning of the code.
+
+◦ Rejected alternative: translate each query to another dialect and see what fails, because translation is a different and much larger job.
+
+• Decision: limit the tool to the machine learning gap, namely training SQL, pipeline specifications, notebooks, and pipeline code in Python.
+
+◦ Rejected alternative: also scan Terraform and general cloud service libraries, because existing free tools already do that.
+
+• Decision: read all input as text and data and never execute it.
+
+◦ Rejected alternative: import Python files to inspect them, because running untrusted code is unsafe.
+
+• Decision: skip comments by default.
+
+◦ Rejected alternative: match raw text, because a comment that mentions a vendor would raise a false alarm.
+
+PRIOR-ART RECORD
+
+Prior art means work that already exists and might do the same job, and The No-Reinvention Commandment requires this record.
+
+The proposal record, made before this document, listed six searches and eight pages, two of which failed to load, and gave the verdict NONE FOUND with medium confidence.
+
+The recheck below was made on 2026-12-24.
+
+SEARCHES RUN IN THE RECHECK
+
+• "cloud vendor lock-in scanner for ML pipelines SQL and YAML open source tool 2026".
+
+• "linter detects non-portable BigQuery ML TRANSFORM clause model export lock-in static check".
+
+• "github portability analyzer gs:// s3:// hardcoded cloud storage paths detect notebook pipeline migration assessment CLI".
+
+• "cloud migration readiness code scanner proprietary service dependencies exit cost report open source semgrep rules cloud lock-in".
+
+• "Vertex AI SageMaker Kubeflow pipeline definition portability checker rules lock-in MLOps static analysis tool".
+
+• "SQL dialect portability linter vendor-specific functions warn not portable sqlfluff sqlglot plugin".
+
+• "open source static analyzer BigQuery ML Redshift ML SageMaker specific SQL statements detect migration assessment ML workloads".
+
+PAGES AND FILES OPENED IN THE RECHECK
+
+• github.com/rahmankhanjohn/portability-lint, including its README and program file: MIT licence, release v1.0 on 2026-10-19, last push 2026-12-20, one star.
+
+◦ It searches Terraform, YAML, JSON, shell, Python, and other files with sixteen fixed patterns for cloud infrastructure, and it does not read SQL or notebook files and has no user rule file.
+
+• github.com/moveinfra/cloud-lock-in-scanner, including its rule file: Apache-2.0, release v0.1.0 on 2026-10-28, last push 2026-12-01, one star.
+
+◦ It reads infrastructure files and programming language source for cloud services, includes SageMaker among them, and lists no SQL or notebook files.
+
+• github.com/dmytrosalo/cloud-lock-in-scanner: a fork of the project above, with no release of its own.
+
+• github.com/slowql/slowql: a general SQL analyzer that accepts custom pattern rules in YAML, release v2.0.0 on 2026-06-30, last push 2026-12-24.
+
+◦ Its page names no lock-in or ML rules, the page says AGPL-3.0, and the GitHub licence detector returned no recognised identifier.
+
+• docs.cloud.google.com/bigquery/docs/exporting-models: the official page on exporting BigQuery ML models.
+
+NEIGHBOURS CARRIED FROM THE PROPOSAL RECORD AND NOT REOPENED
+
+• prompt-portability-linter scans prompts and agent settings for model-provider lock-in, and has no rules for SQL, storage addresses, pipelines, or notebooks.
+
+• ZenML is a framework for avoiding lock-in by design and is not a scanner.
+
+• Checkov and Conftest check infrastructure policy.
+
+• Google's batch SQL translator converts SQL dialects as a hosted Google service.
+
+• Semgrep, a general pattern engine that could host custom rules, was not opened, so any claim about it is UNVERIFIED.
+
+A CORRECTION TO THE PROPOSAL
+
+The proposal said that the TRANSFORM clause of BigQuery ML, which stores data preparation inside the model, stops the model from being exported.
+
+The official page does not say that.
+
+It says that a model with a TRANSFORM clause can be exported when it uses only the listed input types and functions, and that data preparation written outside the clause is not saved in the model.
+
+The rule table therefore treats the TRANSFORM clause as a warning about restricted export, and treats the BigQuery ML model creation statement itself as the blocker.
+
+The proposal's statements about Kubeflow Pipelines and Argo version support, and about differences among Vertex AI, SageMaker, and Azure Machine Learning pipeline files, were not rechecked and are UNVERIFIED here.
+
+VERDICT
+
+The verdict of the recheck is PARTIAL, which is narrower than the proposal's NONE FOUND.
+
+Free tools now exist for cloud lock-in in infrastructure files and service libraries, and general pattern engines could host custom rules.
+
+The gap, in one exact sentence: no free tool found ships and applies rules for vendor-only constructs in machine learning training SQL, ML pipeline specifications, and notebooks, and reports each hit against a chosen target platform.
+
+This tool is limited to that gap.
+
+The choice between building this thin tool and offering such rules to an existing project is put to the Owner.
+
+Absence is never fully provable, and several neighbours are only a few months old and could grow into this gap.
+
+CONCEPTUAL OWNER
+
+The conceptual owner of portability_lockin_scanner is the Owner of the family of tools, as named in the constitution of the primitives.
+
+The Owner admitted the tool to the roster on 2026-12-24.
+
+DEFINITION REFLECTION
+
+This concept was chosen over a neighbouring one, a query and pipeline converter, because a list of problems is small enough to trust and useful long before anyone decides to move.
+
+The bet is that a few dozen well-chosen rules catch most of the expensive surprises.
+
+The concept would be proved wrong if real projects hide their lock-in in ways that text patterns cannot see, or if the rule table cannot be kept current as vendors change.
+
+HOW THIS TOOL STANDS ALONE
+
+It is loosely near artifact-boundary-map, because data preparation stored inside a model also concerns training-serving skew, but portability is a different question and no formats are shared.
+
+Training-serving skew means that a model sees differently prepared data in use than it saw in training.
+
+RECHECK BEFORE THE FIRST RELEASE
+
+On 2026-12-24, during the build, one further search was run: "cloud lock-in scanner BigQuery ML Redshift ML SQL notebooks ML pipeline portability linter open source 2026".
+
+It showed the two cloud-lock-in-scanner repositories already recorded above and general SQL linters, and no tool that covers the gap, so the verdict stays PARTIAL.
+
+DEFINITION CHANGE LOG
+
+• Version 1, 2026-12-24: the first version, with the prior-art verdict narrowed to PARTIAL and the TRANSFORM claim corrected.
+
+• Version 2, 2026-12-24: admission recorded and the recheck before the first release added.

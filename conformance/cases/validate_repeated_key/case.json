@@ -1,0 +1,1 @@
+{"arguments": ["validate", "--rules", "invalid_tables/repeated_key_rules.json"], "exit_code": 2}

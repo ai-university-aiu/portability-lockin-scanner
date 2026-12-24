@@ -1,0 +1,19 @@
+rule table starter_1 dated 2026-12-24
+
+google_cloud: blockers 2, warnings 4, notes 0
+  warning explore.ipynb:cell 2:1:1 bigquery_notebook_cell_magic "%%bigquery"
+    The cell must run its query through another database client.
+  warning pipeline.yaml:5:12 vertex_prebuilt_container_image "us-docker.pkg.dev/vertex-ai/training/sklearn-cpu.1-0:latest"
+    The step needs another container image on the target platform.
+  warning pipeline.yaml:7:9 google_cloud_storage_address "gs://example-bucket/customers.csv"
+    Data must be copied and every address changed.
+  blocker train.sql:2:1 bigquery_machine_learning_create_model "create model options"
+    Training inside BigQuery must be rebuilt on the target platform.
+  warning train.sql:2:1 bigquery_machine_learning_transform_clause "create model transform ("
+    A model with a TRANSFORM clause can be exported only with restrictions: listed input types and functions only, no export if the training data had ARRAY, TIMESTAMP or GEOGRAPHY features, and data preparation written outside the clause is not in the model.
+  blocker train.sql:4:3 bigquery_machine_learning_function "ML.STANDARD_SCALER"
+    BigQuery ML functions must be rewritten with the tools of the target platform.
+
+files scanned: 3, unreadable: 0
+verdict: fail
+Only the constructs listed in the rule table were looked for; a clean result does not prove that the project is portable.

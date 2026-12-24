@@ -1,0 +1,5 @@
+{"schema_version": "1", "rule_table_version": "bad", "rule_table_date": "2026-12-24", "rules": [
+  {"rule_identifier": "Bad Name", "platform": "mars", "pattern_kind": "regex", "pattern": [], "severity": "fatal", "exit_cost_note": "x"},
+  {"rule_identifier": "twice", "platform": "google_cloud", "pattern_kind": "string_prefix", "pattern": ["gs://"], "severity": "note", "exit_cost_note": "x"},
+  {"rule_identifier": "twice", "platform": "google_cloud", "pattern_kind": "string_prefix", "pattern": ["gs://"], "severity": "note"}
+]}

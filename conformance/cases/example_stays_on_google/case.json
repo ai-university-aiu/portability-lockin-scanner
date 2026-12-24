@@ -1,0 +1,1 @@
+{"arguments": ["scan", "--path", "example_project", "--rules", "rules.json", "--target_platform", "google_cloud"], "exit_code": 0}

@@ -1,0 +1,5 @@
+rule table starter_1 dated 2026-12-24
+
+files scanned: 3, unreadable: 0
+verdict: pass
+Only the constructs listed in the rule table were looked for; a clean result does not prove that the project is portable.

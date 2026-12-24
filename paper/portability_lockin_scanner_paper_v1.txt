@@ -1,0 +1,101 @@
+portability_lockin_scanner: Finding Vendor-Only Constructs in Machine Learning Code Before a Cloud Move
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+ABSTRACT
+
+Vendor lock-in is a choice that makes it costly to move from one cloud platform to another.
+
+Machine learning projects can take on lock-in through a training query, a pipeline file, a notebook, or a line of Python, without any warning to the author.
+
+This paper announces portability_lockin_scanner, a small open source command-line program that lists such constructs.
+
+It reads Structured Query Language (SQL), YAML Ain't Markup Language (YAML), notebooks, and Python as data, matches them against a rule table that anyone can read and edit, and reports each hit with its file, line, vendor, severity, and a plain sentence on what leaving it requires.
+
+THE PROBLEM
+
+A team often learns what a move will cost only after it has started to move.
+
+A statement that trains a model inside a data warehouse, a storage address that begins with a vendor's scheme, or an import of a vendor's library each needs work before the project runs elsewhere.
+
+A list of those places, produced early and automatically, is useful long before anyone decides to move.
+
+EXISTING TOOLS
+
+On 2026-12-24 a web search for existing free tools found lock-in scanners for infrastructure files and cloud service libraries, among them portability-lint and cloud-lock-in-scanner, and general SQL analyzers that could hold custom rules.
+
+No free tool found shipped and applied rules for vendor-only constructs in machine learning training SQL, pipeline specifications, and notebooks, and reported each hit against a chosen target platform.
+
+Absence is never fully provable, and this claim is limited to the searches recorded in the project's Definition document.
+
+HOW THE TOOL WORKS
+
+Four readers turn files into one common shape of small pieces: statements, strings, key paths, imports, calls, notebook magics, and comments.
+
+A notebook magic is a special line, starting with a percent sign, that changes how a cell is run.
+
+The readers are hand-written scanners for SQL and Python, and an event-based parser for YAML that never expands aliases, so that a small file cannot grow without bound.
+
+A matcher then compares each piece with each rule.
+
+Rules use plain words and name parts, and no regular expressions.
+
+Given a target platform, a hit that already works there is listed but does not count.
+
+A blocker that counts makes the program end with a failing exit code, so that a build server can stop a change.
+
+The report carries no clock time, and files and findings are sorted, so the same input gives the same bytes.
+
+Comments are skipped unless asked for, and every file that cannot be read or parsed is named.
+
+THE RULE TABLE
+
+The starter table holds 20 rules for Google Cloud, Amazon Web Services, and Microsoft Azure.
+
+Nineteen of them name a page read on 2026-12-24, and one is marked unverified.
+
+One rule corrects an easy mistake.
+
+A BigQuery ML model with a TRANSFORM clause, which stores data preparation inside the model, can be exported, but with restrictions: only listed input types and functions, no export when the training data had ARRAY, TIMESTAMP, or GEOGRAPHY features, and no record of preparation written outside the clause.
+
+The rule is therefore a warning, while the statement that creates the model is the blocker.
+
+WHAT BUILDING TAUGHT
+
+A first version of the matcher allowed any words between "create", "model", and "options", and so reported an ordinary table with a column named model.
+
+A first version of the SQL reader took every square bracket for a quoted name, and so lost a storage address inside an array.
+
+Each flaw was captured by a failing test and then repaired.
+
+WHAT WAS BUILT AND MEASURED
+
+All measurements come from one Linux machine with a 12th Gen Intel Core i7-12700H processor, and they are small tests on generated and example inputs, not a study of real projects.
+
+The default test run holds 32 tests, and the run with all features and local storage emulators holds 36, and all passed.
+
+The conformance suite holds 17 cases compared byte for byte.
+
+A generated project of 1000 files totalling about 9.8 megabytes was scanned five times in 0.85 to 1.10 seconds each.
+
+Ten files of 5,000,000 bytes built to stress the readers each finished in 1.6 seconds or less, using at most about 450 megabytes of memory.
+
+Cloud storage adapters were run against free emulators only, never against a real cloud.
+
+The emulator for Google storage that allowed listing refused the write, and on the second Google emulator the written bytes arrived while the client reported failure.
+
+No measurement was made of how many vendor-only constructs in real projects the rules find or miss.
+
+WHAT THE TOOL DOES NOT DO
+
+It does not convert or repair code, it does not judge whether lock-in is acceptable, and it gives no cost in money or time.
+
+It does not read SQL inside Python strings, JSON pipeline definitions, or templates that are not valid YAML.
+
+It finds only what its rules list, so a clean result does not prove that a project is portable.
+
+AVAILABILITY
+
+The code is at https://github.com/ai-university-aiu/portability-lockin-scanner under the Apache-2.0 licence.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

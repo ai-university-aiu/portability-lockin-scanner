@@ -1,0 +1,225 @@
+Repository: portability-lockin-scanner - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the logic of every command in English Readable Code (ERC), which is a formal notation that expresses logic as structured English sentences that can be turned into code.
+
+It is a stand-alone ERC description, so it carries no Purpose clauses and no programming-language code.
+
+Every function name begins with the name of the module that owns it.
+
+THE COMMAND DISPATCHER
+
+Define a function called command_line_run with parameter arguments that performs the following operations:
+
+Call the function command_line_read_settings with parameter arguments and store the result in settings.
+
+If settings is a configuration error, then return exit code two to the calling function.
+
+Call the function rule_table_load with parameter the rules location in settings and store the result in rule_table.
+
+If rule_table is unreadable, then return exit code three to the calling function.
+
+If rule_table is invalid, then print every error and return exit code two to the calling function.
+
+If the command name is equal to validate, then return exit code zero to the calling function.
+
+Call the function project_scan_folder with parameters settings and rule_table and store the result in report.
+
+If report is an unreadable folder error, then return exit code three to the calling function.
+
+If the command name is equal to report, then call the function report_writer_write_file with parameters report and settings.
+
+Otherwise, call the function report_writer_print with parameters report and settings.
+
+If the list of unreadable files in report is not empty, then return exit code three to the calling function.
+
+If the verdict of report is equal to fail, then return exit code one to the calling function.
+
+Return exit code zero to the calling function.
+
+End the function definition.
+
+Note: the command line program turns any unexpected internal failure into exit code four.
+
+LOADING THE RULE TABLE
+
+Define a function called rule_table_load with parameter location that performs the following operations:
+
+Call the function storage_adapter_read_bytes with parameter location and store the result in file_bytes.
+
+Parse file_bytes as JSON and store the result in document.
+
+Check document against the rule table schema and store every violation in error_list.
+
+For each rule in the rules of document, perform the following operations:
+
+If the rule_identifier of rule was already seen, then add a repeated identifier error to the end of error_list.
+
+If the pattern of rule is empty, then add an empty pattern error to the end of error_list.
+
+End the loop.
+
+Return document and error_list to the calling function.
+
+End the function definition.
+
+SCANNING A FOLDER
+
+Define a function called project_scan_folder with parameters settings and rule_table that performs the following operations:
+
+Call the function storage_adapter_list_files with parameter the path in settings and store the result in file_list.
+
+Sort file_list by name.
+
+Create a list variable called findings with initial value empty list.
+
+Create a list variable called unreadable_files with initial value empty list.
+
+For each file in file_list, perform the following operations:
+
+Call the function project_choose_reader with parameter file and store the result in reader.
+
+If reader is none, then skip to the next iteration of the loop.
+
+If file is larger than the size limit or deeper than the depth limit, then add file with its reason to unreadable_files and skip to the next iteration of the loop.
+
+Call the function storage_adapter_read_bytes with parameter file and store the result in file_bytes.
+
+Call reader with parameter file_bytes and store the result in text_units.
+
+If text_units is a reading error, then add file with its reason to unreadable_files and skip to the next iteration of the loop.
+
+For each unit in text_units, call the function matching_match_unit with parameters unit, rule_table, and settings, and add the results to findings.
+
+End the loop.
+
+Call the function matching_apply_target with parameters findings and the target platform in settings.
+
+Sort findings by file, line, column, and rule_identifier.
+
+Call the function report_build with parameters findings, unreadable_files, rule_table, and settings and return the result to the calling function.
+
+End the function definition.
+
+READING THE INPUT KINDS
+
+A text unit is one piece of a file with its kind, its words or value, and its line and column.
+
+Define a function called structured_query_reader_read with parameter file_bytes that performs the following operations:
+
+Split the text into words, strings, comments, and punctuation, keeping the line and column of each.
+
+Group the words into statements, ending a statement at a semicolon that is outside every string and comment.
+
+Return one unit for each statement and one unit for each string to the calling function.
+
+End the function definition.
+
+Define a function called pipeline_reader_read with parameter file_bytes that performs the following operations:
+
+Parse the text as YAML with source positions, refusing structures deeper than the limit and unbounded aliases.
+
+If parsing fails, then return a reading error to the calling function.
+
+Return one unit for each value, holding its key path, its text, and its line and column, and one unit for each comment, to the calling function.
+
+End the function definition.
+
+Define a function called python_reader_read with parameter file_bytes that performs the following operations:
+
+Split the text into names, strings, comments, and punctuation, keeping positions.
+
+Return one unit for each import, each call name, each string, and each comment to the calling function.
+
+End the function definition.
+
+Define a function called notebook_reader_read with parameter file_bytes that performs the following operations:
+
+Parse the text as JSON.
+
+If parsing fails or there is no list of cells, then return a reading error to the calling function.
+
+For each code cell, perform the following operations:
+
+If the first line is a SQL magic, then add a magic unit and call the function structured_query_reader_read on the rest of the cell.
+
+Otherwise, add a magic unit for each magic line and call the function python_reader_read on the other lines.
+
+Record the cell number on every unit.
+
+End the loop.
+
+Return all units to the calling function.
+
+End the function definition.
+
+MATCHING
+
+Define a function called matching_match_unit with parameters unit, rule_table, and settings that performs the following operations:
+
+If unit is a comment and include_comments is false, then return an empty list to the calling function.
+
+If unit is a comment, then return one finding for each rule whose pattern text appears in the comment to the calling function.
+
+Create a list variable called matches with initial value empty list.
+
+For each rule in the rules of rule_table, perform the following operations:
+
+If the pattern_kind of rule does not apply to the kind of unit, then skip to the next iteration of the loop.
+
+If the pattern kind is sql_token_sequence, then check that the words of the pattern appear in the statement in the same order, allowing other words between them.
+
+Else if the pattern kind is yaml_key_path, then check that the segments of the pattern equal the last segments of the key path, where the segment any_segment matches one name.
+
+Else if the pattern kind is string_prefix, then check that the value starts with the pattern.
+
+Else if the pattern kind is string_contains, then check that the value contains the pattern.
+
+Otherwise, check that the name equals the pattern or, for an import, that the name starts with the pattern followed by a dot.
+
+If the check succeeds, then add one finding for rule at the position of the first matched word to the end of matches.
+
+End the loop.
+
+Return matches to the calling function.
+
+End the function definition.
+
+Define a function called matching_apply_target with parameters findings and target_platform that performs the following operations:
+
+For each finding in findings, perform the following operations:
+
+If target_platform is given and the platform or also_supported_on of the finding includes target_platform, then mark the finding works_on_target.
+
+End the loop.
+
+End the function definition.
+
+BUILDING THE REPORT
+
+Define a function called report_build with parameters findings, unreadable_files, rule_table, and settings that performs the following operations:
+
+Count blockers, warnings, and notes for each platform, leaving out findings marked works_on_target.
+
+If any counted finding is a blocker, then set the verdict to fail.
+
+Otherwise, set the verdict to pass.
+
+Set the limitation statement to say that only the constructs listed in the rule table were looked for.
+
+Return the report with the tool version, the rule table version and date, and all of the values above to the calling function.
+
+End the function definition.
+
+PLANNED TESTS FOR EACH PIECE
+
+• command_line: London School tests with mock loaders and writers check every exit code and the order of precedence.
+
+• rule_table: Chicago School tests check valid and invalid tables.
+
+• Each reader: Chicago School tests check units and positions on real sample files, including broken and oversized ones.
+
+• matching and report: Chicago School tests check the findings and verdicts on real units and rules.
+
+• storage_adapter: London School tests use a mock platform service.

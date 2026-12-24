@@ -1,0 +1,65 @@
+Repository: portability-lockin-scanner - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+This document is a plan of how the tool will be shown.
+
+Nothing is built yet, so no command below has been run and no output here is real.
+
+THE EXAMPLE PROJECT TO BE SHOWN
+
+• train.sql, a BigQuery ML model creation statement with a TRANSFORM clause.
+
+• pipeline.yaml, a pipeline file with an address starting gs:// and a vendor component image.
+
+• explore.ipynb, a notebook with one SQL magic cell.
+
+SHOW THE SURPRISE
+
+The command will be: portability_lockin_scanner scan --path example_project --rules rules.json
+
+The expected result is a list grouped under google_cloud.
+
+• The model creation statement appears as a blocker, with its file and line.
+
+• The TRANSFORM clause appears as a warning about restricted model export.
+
+• The storage address appears with its pipeline file and line.
+
+• The vendor image appears with its pipeline file and line.
+
+• The notebook hit appears with its cell number.
+
+The expected exit code is 1.
+
+SHOW THE MOVE
+
+The command will be: portability_lockin_scanner scan --path example_project --rules rules.json --target_platform microsoft_azure
+
+The expected result lists each Google construct as an exit cost for that move.
+
+The same command with the target google_cloud is expected to show each one as works_on_target and to exit with 0.
+
+SHOW THE CLEAN PROJECT
+
+A second project using only neutral SQL and local paths is expected to exit with 0 and to print the limitation statement.
+
+SHOW THE REPORT AND THE RULES
+
+• portability_lockin_scanner report --path example_project --rules rules.json --report_file lockin.json
+
+• portability_lockin_scanner validate --rules rules.json
+
+The report will be produced twice and compared, and the two files are expected to be identical.
+
+SHOW AN HONEST REFUSAL
+
+A deliberately broken notebook is expected to be named as unreadable, while the other files are still scanned, with exit code 3.
+
+WHAT THE DEMONSTRATION WILL PROVE AND NOT PROVE
+
+It will show that the listed constructs in this example are found and explained.
+
+It will not show that every vendor-only construct in a real project is found.
+
+The results will be compared with the success measures in the Definition document.

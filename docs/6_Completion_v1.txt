@@ -1,0 +1,51 @@
+Repository: portability-lockin-scanner - Version 1 - 2026-12-24
+
+COMPLETION
+
+NOTHING IS BUILT YET
+
+No code, test, schema, rule table, example project, release, or repository exists for portability_lockin_scanner.
+
+No test has been run and no performance figure has been measured.
+
+Only the seven DSPARCD documents have been written.
+
+The tool is proposed and has not been admitted to the roster.
+
+The planned first version is 0.1.0, under the Apache-2.0 licence.
+
+COMPATIBILITY MATRIX
+
+• Open source software on the user's own machines: not built, not tested.
+
+• Google Cloud Platform: not built, not tested.
+
+• Amazon Web Services: not built, not tested.
+
+• Microsoft Azure: not built, not tested.
+
+WHAT MUST HAPPEN BEFORE COMPLETION
+
+• The Owner admits the tool and answers the open questions in the Specification document.
+
+• The code and tests are written and pass at the unit, integration, and whole-program levels.
+
+• The starter rule table is verified against vendor pages.
+
+• User documentation and the README.md are written.
+
+• A security review is done.
+
+• Each platform is marked supported only after its tests pass there.
+
+• The scientific paper that announces the tool is written.
+
+KNOWN LIMITS OF THE DESIGN
+
+• Only constructs listed in the rule table are found.
+
+• Addresses and names built while a program runs are not seen.
+
+• A clean result does not prove that a project is portable.
+
+• The tool gives no cost figure in money or time.

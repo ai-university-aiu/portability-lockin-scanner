@@ -1,0 +1,93 @@
+Repository: portability-lockin-scanner - Version 2 - 2026-12-24
+
+COMPLETION
+
+WHAT IS BUILT
+
+Version 0.1.0 is built: the commands scan, report, and validate; readers for SQL, YAML, notebooks, and Python; a starter rule table of 20 rules in rules/rules.json; four JSON schemas; five example projects and two invalid rule tables; 17 conformance cases; a thin Python wrapper; and optional cloud storage adapters.
+
+Of the 20 starter rules, 19 name a vendor or project page read on 2026-12-24 and one, google_cloud_pipeline_components_import, has no evidence address and is reported as unverified.
+
+The evidence pages were read through a web fetching tool that summarizes pages, and a page shows that a construct exists for one vendor, not that no other product accepts it.
+
+No release or tag has been made.
+
+MEASURED RESULTS
+
+All figures come from one Linux machine with a 12th Gen Intel Core i7-12700H processor on 2026-12-24.
+
+• cargo test with default features: 32 tests run and 32 pass.
+
+• EMULATOR_TESTS=1 cargo test with all features: 36 tests run and 36 pass, four of them against local storage emulators.
+
+• Python wrapper tests: 3 run and 3 pass.
+
+• cargo clippy with all targets and all features: zero warnings.
+
+• Comment coverage script: 31 files, 1532 code lines, none without a Purpose comment.
+
+• A generated project of 1000 files totalling about 9.8 megabytes was scanned five times with the release build in 0.85 to 1.10 seconds each.
+
+• Ten single files of 5,000,000 bytes built to stress the readers each finished in 1.6 seconds or less, with a peak memory of about 450 megabytes at most.
+
+COMPATIBILITY MATRIX
+
+• Open source software on the user's own machines: tested on Linux only. Windows and macOS are not tested, and one test uses a Unix symbolic link.
+
+• Google Cloud Platform: the adapter is built. Listing and reading were tested against the emulator fake-gcs-server, which refused the write. A write sent to the emulator storage-testbench arrived, proved by reading it back without the adapter, but the client reported failure. Never run against Google.
+
+• Amazon Web Services: the adapter is built. Listing, reading, and writing were tested against the emulator moto, and the program was also run once against it using the standard environment variables. Never run against Amazon.
+
+• Microsoft Azure: the adapter is built. Listing, reading, and writing were tested against the blob endpoint of the emulator Azurite, which has no data lake endpoint. Never run against Azure.
+
+No cloud platform is claimed as supported, and no continuous integration system was tried.
+
+NOT BUILT
+
+• Libraries for Java, JavaScript or TypeScript, Go, and C# on the .NET platform, which The Language Reach Commandment names.
+
+• Packaging of the Python wrapper for installation.
+
+• Output in the Static Analysis Results Interchange Format (SARIF).
+
+• Conversion or repair of code.
+
+• An independent security review. Only the author's own tests and probes were run.
+
+KNOWN LIMITS
+
+• Only constructs listed in the rule table are found, and a clean result does not prove that a project is portable.
+
+• SQL written inside a Python string is not read as SQL, although storage addresses in it are found.
+
+• JSON pipeline definitions, such as SageMaker or compiled Vertex AI JSON files, are not scanned.
+
+• Template files that are not valid YAML before rendering, such as many Helm charts, are named as unreadable.
+
+• In SQL a backslash is read as an escape in every dialect, and a hash that follows code on the same line with no space after it is not read as a comment.
+
+• Python f-strings that reuse the same quote mark inside braces may be read wrongly.
+
+• YAML merge keys and aliases are not expanded, so a key path reached only through an alias is not matched.
+
+• Columns are exact for SQL and Python words and approximate inside literal blocks and notebook shell lines.
+
+• Matching of comments is approximate.
+
+• The rules name the vendor pages of one date and go stale as vendors change.
+
+• Matched text may contain a password, so a report needs the same care as the source code.
+
+• The folder named .git is not scanned.
+
+OPEN QUESTIONS FOR THE OWNER
+
+• Whether to keep this as its own tool or offer the rules to an existing project; the default taken is its own tool.
+
+• Whether plain cloud service library imports should join the starter rules; the default taken is no.
+
+• Whether an option to fail on warnings is wanted; the default taken is no.
+
+COMPLETION CHANGE LOG
+
+• Version 2, 2026-12-24: version 0.1.0 built.

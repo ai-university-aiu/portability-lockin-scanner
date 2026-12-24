@@ -1,0 +1,80 @@
+{
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "rule_table_version": "starter_1",
+  "rule_table_date": "2026-12-24",
+  "root_location": "comment_project",
+  "target_platform": null,
+  "files_scanned": 3,
+  "unreadable_files": [],
+  "findings": [
+    {
+      "rule_identifier": "sagemaker_software_library_import",
+      "platform": "amazon_web_services",
+      "severity": "blocker",
+      "file": "notes.py",
+      "cell": null,
+      "line": 1,
+      "column": 1,
+      "matched_text": "sagemaker",
+      "exit_cost_note": "Code using the SageMaker library must be rewritten for another service.",
+      "verified": true,
+      "works_on_target": false
+    },
+    {
+      "rule_identifier": "google_cloud_storage_address",
+      "platform": "google_cloud",
+      "severity": "warning",
+      "file": "notes.sql",
+      "cell": null,
+      "line": 1,
+      "column": 1,
+      "matched_text": "gs://",
+      "exit_cost_note": "Data must be copied and every address changed.",
+      "verified": true,
+      "works_on_target": false
+    },
+    {
+      "rule_identifier": "bigquery_machine_learning_create_model",
+      "platform": "google_cloud",
+      "severity": "blocker",
+      "file": "notes.sql",
+      "cell": null,
+      "line": 1,
+      "column": 9,
+      "matched_text": "create model options",
+      "exit_cost_note": "Training inside BigQuery must be rebuilt on the target platform.",
+      "verified": true,
+      "works_on_target": false
+    },
+    {
+      "rule_identifier": "google_cloud_storage_address",
+      "platform": "google_cloud",
+      "severity": "warning",
+      "file": "notes.yaml",
+      "cell": null,
+      "line": 1,
+      "column": 13,
+      "matched_text": "gs://",
+      "exit_cost_note": "Data must be copied and every address changed.",
+      "verified": true,
+      "works_on_target": false
+    }
+  ],
+  "platform_groups": [
+    {
+      "platform": "amazon_web_services",
+      "blockers": 1,
+      "warnings": 0,
+      "notes": 0
+    },
+    {
+      "platform": "google_cloud",
+      "blockers": 1,
+      "warnings": 2,
+      "notes": 0
+    }
+  ],
+  "verdict": "fail",
+  "limitation_statement": "Only the constructs listed in the rule table were looked for; a clean result does not prove that the project is portable."
+}

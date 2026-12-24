@@ -1,0 +1,41 @@
+rule table starter_1 dated 2026-12-24
+
+google_cloud: blockers 2, warnings 1, notes 0
+  blocker train.py:2:1 vertex_software_library_import "google.cloud.aiplatform"
+    Code using the Vertex AI library must be rewritten for another service.
+  blocker train.py:4:1 google_cloud_pipeline_components_import "google_cloud_pipeline_components.v1.bigquery.BigqueryQueryJobOp" [unverified rule]
+    Each prebuilt Google pipeline component must be replaced.
+  warning train.py:7:11 google_cloud_storage_address "gs://{bucket}/model"
+    Data must be copied and every address changed.
+
+microsoft_azure: blockers 4, warnings 2, notes 0
+  blocker azure_pipeline.yml:1:10 azure_machine_learning_pipeline_schema "https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json"
+    The pipeline file must be rewritten for the target platform's pipeline format.
+  warning azure_pipeline.yml:4:3 azure_machine_learning_default_compute "settings.default_compute"
+    The compute setting must be expressed again for the target platform.
+  blocker azure_pipeline.yml:4:20 azure_machine_learning_asset_reference "azureml:cpu-cluster"
+    A workspace reference resolves only inside Azure Machine Learning and must be replaced.
+  warning azure_pipeline.yml:6:16 azure_data_lake_storage_address "abfss://files@account.dfs.core.windows.net/data"
+    Data must be copied and every address changed.
+  blocker synapse.sql:1:15 synapse_predict_function "predict ( model runtime onnx"
+    In-database scoring must be rebuilt; the ONNX model file itself can be reused.
+  blocker train.py:3:1 azure_machine_learning_software_library_import "azure.ai.ml.MLClient"
+    Code using the Azure Machine Learning library must be rewritten for another service.
+
+works_on_target:
+  works_on_target azure_pipeline.yml:11:1 amazon_simple_storage_address "s3://example-bucket/a"
+    Data must be copied and every address changed.
+  works_on_target redshift.sql:1:1 redshift_machine_learning_create_model "create model function iam_role"
+    Training inside Redshift through SageMaker must be rebuilt on the target platform.
+  works_on_target redshift.sql:3:1 redshift_unload_statement "unload ( to iam_role"
+    The export statement must be replaced with the target database's own export.
+  works_on_target redshift.sql:3:39 amazon_simple_storage_address "s3://example-bucket/out"
+    Data must be copied and every address changed.
+  works_on_target train.py:1:1 sagemaker_software_library_import "sagemaker"
+    Code using the SageMaker library must be rewritten for another service.
+  works_on_target train.py:6:8 sagemaker_execution_role_call "sagemaker.get_execution_role"
+    The identity lookup must be replaced with the target platform's own.
+
+files scanned: 4, unreadable: 0
+verdict: fail
+Only the constructs listed in the rule table were looked for; a clean result does not prove that the project is portable.

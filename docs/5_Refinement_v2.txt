@@ -1,0 +1,119 @@
+Repository: portability-lockin-scanner - Version 2 - 2026-12-24
+
+REFINEMENT
+
+This document records what building and testing teach.
+
+Version 0.1.0 has been built, and the plan below is followed by what building taught.
+
+TERMS USED IN THIS DOCUMENT
+
+• Test-Driven Development (TDD) means writing a test that fails first and then the code that makes it pass.
+
+• The London School tests one part against stand-in fakes called mocks.
+
+• The Chicago School tests real parts working together and checks the results.
+
+THE BUILD ORDER
+
+• First, rule_table and the validate command.
+
+• Second, structured_query_reader with matching and report.
+
+• Third, pipeline_reader.
+
+• Fourth, notebook_reader and python_reader.
+
+• Fifth, the target platform, the report file, and safety limits.
+
+• Sixth, the cloud adapters and the Python wrapper.
+
+CHICAGO SCHOOL TESTS PLANNED
+
+• test_transform_clause_is_a_warning.
+
+• test_bigquery_model_statement_over_several_lines_is_a_blocker.
+
+• test_redshift_model_statement_is_not_reported_as_google.
+
+• test_comment_is_skipped_unless_asked_for.
+
+• test_keyword_inside_a_string_does_not_match_a_statement_rule.
+
+• test_pipeline_storage_address_and_vendor_image_are_found.
+
+• test_notebook_outputs_are_never_scanned.
+
+• test_target_platform_changes_the_verdict.
+
+• test_same_input_gives_identical_bytes.
+
+• test_broken_notebook_gives_exit_three_and_scan_continues.
+
+LONDON SCHOOL TESTS PLANNED
+
+• test_dispatcher_exit_code_precedence, with mock scan results.
+
+• test_storage_adapter_reads_through_each_platform, with mock platform services.
+
+• test_report_writer_receives_one_complete_report, with a mock writer.
+
+OTHER TESTS PLANNED
+
+• Property tests, which try many generated inputs, to show that no input makes a reader crash.
+
+• A conformance suite that compares reports byte for byte.
+
+THE REFINEMENT GATE
+
+• All tests pass in both schools.
+
+• Every Must have requirement is implemented.
+
+• All Rust and Python code passes the Annotation Verification conditions of English Readable Code, where every line carries a plain-English comment with a Purpose clause.
+
+• Every name is a whole-word snake_case name.
+
+• Prior art is checked again before the first release, as The No-Reinvention Commandment requires.
+
+RISKS TO WATCH
+
+• The biggest risk is keeping the rule table current as vendors change, and the printed rule table date makes staleness visible.
+
+• False alarms from string values, such as an address inside an error message.
+
+• Missed constructs built at run time, such as an address joined from pieces.
+
+• Existing free projects adding the same rules.
+
+QUESTIONS FOR THE BUILD
+
+• Which starter rules can be verified on vendor pages.
+
+• Which YAML library gives reliable positions.
+
+WHAT BUILDING TAUGHT
+
+• A first matcher allowed any words between "create", "model", and "options", so an ordinary table with a column named model was reported as a blocker. A failing test captured this, and pattern items may now be phrases.
+
+• A first SQL reader treated every square bracket as the start of a quoted name, so a storage address inside an array was lost. A failing test captured this, and only a bracket that looks like a name is now read that way.
+
+• The YAML library reports no comments, so comments are found outside the spans of the values.
+
+• The saphyr-parser library was chosen for its positions and because aliases arrive as events that are never expanded. It was not compared with other libraries by measurement.
+
+• The test named test_dispatcher_exit_code_precedence uses a mock storage rather than mock scan results.
+
+GATE RESULT
+
+• All tests pass in both schools, with the counts in the Completion document.
+
+• Clippy, the Rust lint tool, reports no warnings with all targets and all features.
+
+• A comment coverage script found no code line without a Purpose comment in the Rust and Python files. It checks presence only, not whether each comment is accurate, and lines that hold only closing marks are exempt.
+
+• Prior art was checked again, as recorded in the Definition document.
+
+REFINEMENT CHANGE LOG
+
+• Version 2, 2026-12-24: lessons and gate results added.

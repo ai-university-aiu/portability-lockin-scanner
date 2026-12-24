@@ -1,0 +1,197 @@
+Repository: portability-lockin-scanner - Version 2 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the logic of every command in English Readable Code (ERC), which is a formal notation that expresses logic as structured English sentences that can be turned into code.
+
+It is a stand-alone ERC description, so it carries no Purpose clauses and no programming-language code.
+
+Every function name begins with the name of the module that owns it.
+
+THE COMMAND DISPATCHER
+
+Define a function called command_line_run with parameters arguments, storage, output, and errors that performs the following operations:
+
+Parse arguments, and if help or version was asked for, print it and return exit code zero to the calling function.
+
+If arguments are not acceptable, then write an error response and return exit code two to the calling function.
+
+If the command is validate, then call rule_table_parse on the rules file and return exit code zero, two, or three to the calling function.
+
+If the target platform word is unknown, then return exit code two to the calling function.
+
+If the report file is the rule table or ends like a project input file, then return exit code two to the calling function.
+
+Read and parse the rule table, and return exit code two or three to the calling function if that fails.
+
+Call the function project_scan_folder and store the result in report.
+
+If the command is report, then write report as JSON to the report file, and otherwise print it as text or JSON.
+
+If report names any unreadable file, then return exit code three to the calling function.
+
+If the verdict is fail, then return exit code one to the calling function.
+
+Return exit code zero to the calling function.
+
+End the function definition.
+
+Note: the program turns any unexpected internal failure into exit code four.
+
+LOADING THE RULE TABLE
+
+Define a function called rule_table_parse with parameter file_bytes that performs the following operations:
+
+Parse file_bytes as JSON, refusing repeated keys and nesting deeper than 64 levels.
+
+Check every field of the table and of each rule, and add every problem to error_list, including unknown fields, unknown words, empty patterns, repeated identifiers, and evidence without a date.
+
+If error_list is not empty, then return every error to the calling function.
+
+Return the rule table to the calling function.
+
+End the function definition.
+
+LISTING FILES
+
+Define a function called storage_adapter_list_files with parameter root that performs the following operations:
+
+If root is one file or object, then return it alone to the calling function.
+
+Visit every folder in name order, except the folder named .git.
+
+Name as a problem every folder that cannot be read or is deeper than 32 levels, and every symbolic link to a folder or to a project input file.
+
+Return every project input file and every problem to the calling function.
+
+End the function definition.
+
+SCANNING A FOLDER
+
+Define a function called project_scan_folder with parameters storage, options, and rule_table that performs the following operations:
+
+List the files, keep project input files and problems, and sort them by path.
+
+If there are more than 100,000 entries, then name the refusal and keep the first 100,000.
+
+For each entry, perform the following operations:
+
+Read at most one byte past the size limit, and name the file if it cannot be read or is too large.
+
+Read its text units with the reader for its ending, and name the file if it cannot be parsed.
+
+Match every unit against every rule.
+
+End the loop.
+
+Mark every finding that works on the target platform.
+
+Sort findings by file, cell, line, column, and rule_identifier.
+
+Build the report and return it to the calling function.
+
+End the function definition.
+
+READING SQL
+
+Define a function called structured_query_reader_read with parameter text that performs the following operations:
+
+Walk the text once, keeping the line and column.
+
+Treat two dashes, a slash and star, and a hash that starts a line or is followed by a space as comments.
+
+Treat single and double quoted text as strings, and fail if a string or comment is not closed.
+
+Treat backquoted names, and bracketed names that begin with a letter and hold no quote or comma, as quoted words that are never keywords.
+
+End a statement at a semicolon outside strings and comments.
+
+Return statement, string, and comment units to the calling function.
+
+End the function definition.
+
+READING PIPELINE FILES
+
+Define a function called pipeline_reader_read with parameter text that performs the following operations:
+
+Read the YAML as a stream of events with positions, never expanding an alias.
+
+Fail on a repeated key, on nesting deeper than 64 levels, or on text that cannot be parsed.
+
+Return one unit for each key path and each value, one unit for each line of a literal block, and one unit for each comment found outside every value.
+
+End the function definition.
+
+READING PYTHON
+
+Define a function called python_reader_read with parameter text that performs the following operations:
+
+Split the text into names, strings, comments, and marks, without running it.
+
+Return one unit for each imported name, each called name, each string, and each comment, and fail if a string is not closed.
+
+End the function definition.
+
+READING NOTEBOOKS
+
+Define a function called notebook_reader_read with parameter file_bytes that performs the following operations:
+
+Parse the notebook as strict JSON and fail if there is no list of cells.
+
+For each code cell, ignoring its outputs, perform the following operations:
+
+If the cell starts with a SQL magic, then read the rest as SQL.
+
+Else if it starts with a magic that wraps Python, then read the rest as a cell without a further cell magic.
+
+Else if it starts with any other cell magic, then return each word of the rest as a string.
+
+Otherwise, read line magics and shell lines word by word, read a SQL line magic as SQL when it parses, and read the other lines as Python.
+
+Record the cell number on every unit.
+
+End the loop.
+
+Return all units to the calling function.
+
+End the function definition.
+
+MATCHING
+
+Define a function called matching_match_unit with parameters unit, rule_table, and include_comments that performs the following operations:
+
+If unit is a comment and include_comments is false, then add nothing.
+
+For each rule that applies to the kind of unit, perform the following operations:
+
+For a statement sequence, remove the words "or replace" and "if not exists", then find each pattern item in order, where the words inside one item are side by side.
+
+For a function name, compare the dotted name before an opening bracket, where any_segment matches one part.
+
+For a key path, compare the last keys with the pattern.
+
+For a string prefix, find a word of the value that starts with the pattern.
+
+For a string that contains, an import, a call, or a magic, compare the value or name.
+
+Add one finding with cleaned matched text of at most 120 characters for each match.
+
+End the loop.
+
+End the function definition.
+
+BUILDING THE REPORT
+
+Define a function called report_build with parameters findings, unreadable_files, rule_table, and target_platform that performs the following operations:
+
+Count blockers, warnings, and notes for each vendor, leaving out findings that work on the target.
+
+Set the verdict to fail if any counted finding is a blocker, and to pass otherwise.
+
+Return the report with the versions, the last segment of the location, and the limitation statement, and with no clock time.
+
+End the function definition.
+
+PSEUDOCODE CHANGE LOG
+
+• Version 2, 2026-12-24: brought into step with the code that was built.

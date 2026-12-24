@@ -1,0 +1,1 @@
+{"arguments": ["scan", "--path", "comment_project", "--rules", "rules.json", "--include_comments", "--output_format", "json"], "exit_code": 1}

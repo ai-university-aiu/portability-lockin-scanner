@@ -1,0 +1,260 @@
+{
+  "schema_version": "1",
+  "rule_table_version": "starter_1",
+  "rule_table_date": "2026-12-24",
+  "rules": [
+    {
+      "rule_identifier": "bigquery_machine_learning_create_model",
+      "platform": "google_cloud",
+      "pattern_kind": "sql_token_sequence",
+      "pattern": [
+        "create model",
+        "options"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "Training inside BigQuery must be rebuilt on the target platform.",
+      "evidence_address": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "bigquery_machine_learning_transform_clause",
+      "platform": "google_cloud",
+      "pattern_kind": "sql_token_sequence",
+      "pattern": [
+        "create model",
+        "transform ("
+      ],
+      "severity": "warning",
+      "exit_cost_note": "A model with a TRANSFORM clause can be exported only with restrictions: listed input types and functions only, no export if the training data had ARRAY, TIMESTAMP or GEOGRAPHY features, and data preparation written outside the clause is not in the model.",
+      "evidence_address": "https://docs.cloud.google.com/bigquery/docs/exporting-models",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "bigquery_machine_learning_function",
+      "platform": "google_cloud",
+      "pattern_kind": "sql_function_name",
+      "pattern": [
+        "ml",
+        "any_segment"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "BigQuery ML functions must be rewritten with the tools of the target platform.",
+      "evidence_address": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-predict",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "bigquery_notebook_cell_magic",
+      "platform": "google_cloud",
+      "pattern_kind": "notebook_magic",
+      "pattern": [
+        "%%bigquery"
+      ],
+      "severity": "warning",
+      "exit_cost_note": "The cell must run its query through another database client.",
+      "evidence_address": "https://docs.cloud.google.com/bigquery/docs/visualize-jupyter",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "google_cloud_storage_address",
+      "platform": "google_cloud",
+      "pattern_kind": "string_prefix",
+      "pattern": [
+        "gs://"
+      ],
+      "severity": "warning",
+      "exit_cost_note": "Data must be copied and every address changed.",
+      "evidence_address": "https://docs.cloud.google.com/storage/docs/gsutil",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "vertex_prebuilt_container_image",
+      "platform": "google_cloud",
+      "pattern_kind": "string_contains",
+      "pattern": [
+        "docker.pkg.dev/vertex-ai/"
+      ],
+      "severity": "warning",
+      "exit_cost_note": "The step needs another container image on the target platform.",
+      "evidence_address": "https://docs.cloud.google.com/vertex-ai/docs/training/pre-built-containers",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "vertex_software_library_import",
+      "platform": "google_cloud",
+      "pattern_kind": "python_import",
+      "pattern": [
+        "google",
+        "cloud",
+        "aiplatform"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "Code using the Vertex AI library must be rewritten for another service.",
+      "evidence_address": "https://docs.cloud.google.com/python/docs/reference/aiplatform/latest",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "google_cloud_pipeline_components_import",
+      "platform": "google_cloud",
+      "pattern_kind": "python_import",
+      "pattern": [
+        "google_cloud_pipeline_components"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "Each prebuilt Google pipeline component must be replaced."
+    },
+    {
+      "rule_identifier": "redshift_machine_learning_create_model",
+      "platform": "amazon_web_services",
+      "pattern_kind": "sql_token_sequence",
+      "pattern": [
+        "create model",
+        "function",
+        "iam_role"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "Training inside Redshift through SageMaker must be rebuilt on the target platform.",
+      "evidence_address": "https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_MODEL.html",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "redshift_unload_statement",
+      "platform": "amazon_web_services",
+      "pattern_kind": "sql_token_sequence",
+      "pattern": [
+        "unload (",
+        "to",
+        "iam_role"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "The export statement must be replaced with the target database's own export.",
+      "evidence_address": "https://docs.aws.amazon.com/redshift/latest/dg/r_UNLOAD.html",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "amazon_simple_storage_address",
+      "platform": "amazon_web_services",
+      "pattern_kind": "string_prefix",
+      "pattern": [
+        "s3://"
+      ],
+      "severity": "warning",
+      "exit_cost_note": "Data must be copied and every address changed.",
+      "evidence_address": "https://docs.aws.amazon.com/redshift/latest/dg/r_UNLOAD.html",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "amazon_container_registry_image",
+      "platform": "amazon_web_services",
+      "pattern_kind": "string_contains",
+      "pattern": [
+        ".dkr.ecr."
+      ],
+      "severity": "warning",
+      "exit_cost_note": "The image must be copied to another registry, and an Amazon-built image may need a replacement.",
+      "evidence_address": "https://aws.github.io/deep-learning-containers/reference/available_images/",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "sagemaker_software_library_import",
+      "platform": "amazon_web_services",
+      "pattern_kind": "python_import",
+      "pattern": [
+        "sagemaker"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "Code using the SageMaker library must be rewritten for another service.",
+      "evidence_address": "https://docs.aws.amazon.com/sagemaker/latest/dg/define-pipeline.html",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "sagemaker_execution_role_call",
+      "platform": "amazon_web_services",
+      "pattern_kind": "python_call_name",
+      "pattern": [
+        "get_execution_role"
+      ],
+      "severity": "warning",
+      "exit_cost_note": "The identity lookup must be replaced with the target platform's own.",
+      "evidence_address": "https://docs.aws.amazon.com/sagemaker/latest/dg/define-pipeline.html",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "synapse_predict_function",
+      "platform": "microsoft_azure",
+      "pattern_kind": "sql_token_sequence",
+      "pattern": [
+        "predict (",
+        "model",
+        "runtime",
+        "onnx"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "In-database scoring must be rebuilt; the ONNX model file itself can be reused.",
+      "evidence_address": "https://learn.microsoft.com/en-us/sql/t-sql/queries/predict-transact-sql",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "azure_data_lake_storage_address",
+      "platform": "microsoft_azure",
+      "pattern_kind": "string_prefix",
+      "pattern": [
+        "abfss://"
+      ],
+      "severity": "warning",
+      "exit_cost_note": "Data must be copied and every address changed.",
+      "evidence_address": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-introduction-abfs-uri",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "azure_machine_learning_asset_reference",
+      "platform": "microsoft_azure",
+      "pattern_kind": "string_prefix",
+      "pattern": [
+        "azureml:"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "A workspace reference resolves only inside Azure Machine Learning and must be replaced.",
+      "evidence_address": "https://learn.microsoft.com/en-us/azure/machine-learning/reference-yaml-job-pipeline",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "azure_machine_learning_pipeline_schema",
+      "platform": "microsoft_azure",
+      "pattern_kind": "string_contains",
+      "pattern": [
+        "azuremlschemas."
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "The pipeline file must be rewritten for the target platform's pipeline format.",
+      "evidence_address": "https://learn.microsoft.com/en-us/azure/machine-learning/reference-yaml-job-pipeline",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "azure_machine_learning_default_compute",
+      "platform": "microsoft_azure",
+      "pattern_kind": "yaml_key_path",
+      "pattern": [
+        "settings",
+        "default_compute"
+      ],
+      "severity": "warning",
+      "exit_cost_note": "The compute setting must be expressed again for the target platform.",
+      "evidence_address": "https://learn.microsoft.com/en-us/azure/machine-learning/reference-yaml-job-pipeline",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "rule_identifier": "azure_machine_learning_software_library_import",
+      "platform": "microsoft_azure",
+      "pattern_kind": "python_import",
+      "pattern": [
+        "azure",
+        "ai",
+        "ml"
+      ],
+      "severity": "blocker",
+      "exit_cost_note": "Code using the Azure Machine Learning library must be rewritten for another service.",
+      "evidence_address": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-ml-readme",
+      "checked_on": "2026-12-24"
+    }
+  ]
+}

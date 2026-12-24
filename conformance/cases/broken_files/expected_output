@@ -1,0 +1,61 @@
+{
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "rule_table_version": "starter_1",
+  "rule_table_date": "2026-12-24",
+  "root_location": "broken_project",
+  "target_platform": null,
+  "files_scanned": 1,
+  "unreadable_files": [
+    {
+      "file": "broken.ipynb",
+      "reason": "the notebook is not acceptable JSON: EOF while parsing a list at line 2 column 0"
+    },
+    {
+      "file": "open_string.sql",
+      "reason": "a string opened on line 1 is not closed"
+    },
+    {
+      "file": "repeated_key.yaml",
+      "reason": "a key is repeated on line 2"
+    }
+  ],
+  "findings": [
+    {
+      "rule_identifier": "vertex_prebuilt_container_image",
+      "platform": "google_cloud",
+      "severity": "warning",
+      "file": "pipeline.yaml",
+      "cell": null,
+      "line": 5,
+      "column": 12,
+      "matched_text": "us-docker.pkg.dev/vertex-ai/training/sklearn-cpu.1-0:latest",
+      "exit_cost_note": "The step needs another container image on the target platform.",
+      "verified": true,
+      "works_on_target": false
+    },
+    {
+      "rule_identifier": "google_cloud_storage_address",
+      "platform": "google_cloud",
+      "severity": "warning",
+      "file": "pipeline.yaml",
+      "cell": null,
+      "line": 7,
+      "column": 9,
+      "matched_text": "gs://example-bucket/customers.csv",
+      "exit_cost_note": "Data must be copied and every address changed.",
+      "verified": true,
+      "works_on_target": false
+    }
+  ],
+  "platform_groups": [
+    {
+      "platform": "google_cloud",
+      "blockers": 0,
+      "warnings": 2,
+      "notes": 0
+    }
+  ],
+  "verdict": "pass",
+  "limitation_statement": "Only the constructs listed in the rule table were looked for; a clean result does not prove that the project is portable."
+}

@@ -1,0 +1,1 @@
+{"error_code":"configuration_error","message":"the target_platform must be google_cloud, amazon_web_services, microsoft_azure or open_source","details":[]}

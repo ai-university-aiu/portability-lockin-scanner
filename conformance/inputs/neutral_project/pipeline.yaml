@@ -1,0 +1,4 @@
+name: neutral
+steps:
+  - image: docker.io/library/python:3.12
+    arguments: [--input=data/customers.csv]

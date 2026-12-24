@@ -1,0 +1,11 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+settings:
+  default_compute: azureml:cpu-cluster
+inputs:
+  data: {path: "abfss://files@account.dfs.core.windows.net/data"}
+jobs:
+  train:
+    command: |
+      echo start
+      aws s3 cp s3://example-bucket/a .

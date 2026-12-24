@@ -1,0 +1,7 @@
+# pipeline for the example project
+name: churn_pipeline
+steps:
+  - name: train
+    image: us-docker.pkg.dev/vertex-ai/training/sklearn-cpu.1-0:latest
+    arguments:
+      - --input=gs://example-bucket/customers.csv
